@@ -1,12 +1,14 @@
-/* Solview demo: a small server that keeps the demo behind one sign in.
+/* Solview demo: a small server. The demo opens straight away unless
+   REQUIRE_CODE is "true", which puts it behind one sign in.
    No dependencies. Node 20 or later.
 
    Environment
-     DEMO_CODE        the access code visitors enter with their work email (required)
+     REQUIRE_CODE     "true" asks for a work email and DEMO_CODE; anything else is open
+     DEMO_CODE        the access code visitors enter with their work email (only with REQUIRE_CODE)
      PREVIEW_CODE     codes that sign in straight from a link: /?code=... (optional)
                       one code, or several separated by commas; a code may carry a
                       name for the logs and analytics: accelerator=abc123, investors=def456
-     SESSION_SECRET   random string used to sign the session cookie (required in production)
+     SESSION_SECRET   random string used to sign the session cookie (only with REQUIRE_CODE)
      PORT             defaults to 8080
      GA_ID            Google Analytics measurement ID (off unless set)
 */
@@ -14,6 +16,7 @@
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto'),zlib=require('zlib');
 
 const PORT=Number(process.env.PORT||8080);
+const GATED=process.env.REQUIRE_CODE==='true';
 const CODE=process.env.DEMO_CODE||'';
 /* one code, or several separated by commas, semicolons or new lines; quotes and spaces are ignored;
    a code may be written name=code, where the name is for the logs and analytics */
@@ -29,8 +32,8 @@ const GA_ID=process.env.GA_ID||'';
 const INTERNAL=/@rackview\.io$/i;
 const PUBLIC=path.join(__dirname,'public');
 const PAGE=path.join(PUBLIC,'index.html');
-if(!CODE)console.warn('DEMO_CODE is not set: nobody can sign in');
-if(!process.env.SESSION_SECRET)console.warn('SESSION_SECRET is not set: sessions end when the server restarts');
+if(GATED&&!CODE)console.warn('DEMO_CODE is not set: nobody can sign in');
+if(GATED&&!process.env.SESSION_SECRET)console.warn('SESSION_SECRET is not set: sessions end when the server restarts');
 
 /* the page is read once, compressed once, and re-read if the file changes */
 let page={mtime:0,html:'',gz:null};
@@ -65,7 +68,7 @@ const ipOf=req=>(req.headers['fly-client-ip']||req.headers['x-forwarded-for']||r
 const HEADERS={
   'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer',
   'Permissions-Policy':'camera=(), microphone=(), geolocation=()','Strict-Transport-Security':'max-age=31536000; includeSubDomains',
-  'Cache-Control':'no-store',
+  'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow',
   'Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self' data:; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; worker-src blob:; frame-ancestors 'none'; form-action 'self'; base-uri 'none'"
 };
 function send(res,status,body,type,extra){
@@ -90,6 +93,11 @@ const server=http.createServer(async(req,res)=>{
     /* names and lengths only, never the codes; flags characters a browser would mangle in a link */
     const desc=PREVIEWS.map(p=>{const bad=(p.code.match(/[^A-Za-z0-9._~-]/g)||[]);return `${p.name}: ${p.code.length} characters${bad.length?` · contains ${[...new Set(bad)].map(c=>JSON.stringify(c)).join(' ')} which a link may not carry`:''}`;}).join(' | ');
     return send(res,200,`ok · ${PREVIEWS.length} preview link code${PREVIEWS.length===1?'':'s'}${desc?' · '+desc:''}`,'text/plain');}
+  if(!GATED){
+    if(req.method!=='GET'&&req.method!=='HEAD')return send(res,405,'Method not allowed','text/plain');
+    if(url.pathname!=='/'&&url.pathname!=='/index.html')return send(res,303,'','text/plain',{'Location':'/'});
+    loadPage();return sendHTML(req,res,page.html.replace('<script>',gaTag(false)+'<script>'));
+  }
   if(url.pathname==='/logout'){return send(res,303,'','text/plain',{'Location':'/','Set-Cookie':cookieOut('',0)});}
   if(url.pathname==='/login'&&req.method==='POST'){
     const ip=ipOf(req);

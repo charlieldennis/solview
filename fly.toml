@@ -6,6 +6,8 @@ primary_region = "syd"
 
 [env]
   PORT = "8080"
+  # "true" puts the demo behind an access code (also needs the DEMO_CODE and SESSION_SECRET secrets)
+  REQUIRE_CODE = "false"
 
 [http_service]
   internal_port = 8080

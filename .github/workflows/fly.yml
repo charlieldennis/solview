@@ -18,8 +18,13 @@ jobs:
       - name: Create the app if it does not exist yet
         run: |
           if flyctl apps list --json | grep -q '"Name": *"solview-demo"'; then echo "app exists"; else flyctl apps create solview-demo --org "${{ vars.FLY_ORG || 'rackview' }}"; fi
-      - name: Set the sign in secrets
-        run: flyctl secrets set DEMO_CODE="${{ secrets.DEMO_CODE }}" SESSION_SECRET="${{ secrets.SESSION_SECRET }}" PREVIEW_CODE="${{ secrets.PREVIEW_CODE }}" --stage
+      - name: Set the sign in secrets, only if there are any
+        env:
+          DEMO_CODE: ${{ secrets.DEMO_CODE }}
+          SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
+          PREVIEW_CODE: ${{ secrets.PREVIEW_CODE }}
+        run: |
+          if [ -n "$DEMO_CODE" ]; then flyctl secrets set DEMO_CODE="$DEMO_CODE" SESSION_SECRET="$SESSION_SECRET" PREVIEW_CODE="$PREVIEW_CODE" --stage --app solview-demo; else echo "none set, the demo is open"; fi
       - name: Attach the hostname
         run: |
           if flyctl certs list --app solview-demo | grep -q solview.rackview.io; then echo "certificate exists"; else flyctl certs add solview.rackview.io --app solview-demo; fi
