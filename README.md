@@ -13,4 +13,4 @@ A clickable demo of Solview for a fictional 100 MW solar farm with a 50 MW / 100
 
 ## Hosting
 
-Same server as the other demos: one sign in with a work email and an access code. Secrets: `FLY_API_TOKEN`, `DEMO_CODE`, `SESSION_SECRET`, optional `PREVIEW_CODE`. Analytics are off unless `GA_ID` is set. Pushing to `main` deploys to the Fly app `solview-demo` in Sydney. No domain is attached yet.
+Same server as the other demos: one sign in with a work email and an access code. Secrets: `FLY_API_TOKEN`, `DEMO_CODE`, `SESSION_SECRET`, optional `PREVIEW_CODE`. Analytics are off unless `GA_ID` is set. Pushing to `main` deploys to the Fly app `solview-demo` in Sydney. The workflow attaches solview.rackview.io.
