@@ -21,7 +21,7 @@ ${src('style.css')}
 ${src('three.min.js')}
 </script>
 <script>
-${['data.js','core.js','pages.js','scn.js','twin.js'].map(src).join('\n')}
+${['data.js','core.js','pages.js','scn.js','twin.js','parts.js','leads.js'].map(src).join('\n')}
 boot();
 </script>
 </body>

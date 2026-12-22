@@ -5,6 +5,7 @@ A clickable demo of Solview for a fictional 100 MW solar farm with a 50 MW / 100
 ## Source (build/src)
 
 - `data.js`: the site and one simulated day at five minute intervals. `calc()` is the single source for every number.
+- `parts.js`: the six cutaway models on Predictive. `leads.js`: Predictive, Performance, Market, Alarms, Approvals, Assets, Portfolio.
 - `core.js`: live values, charts, navigation. `pages.js`: every page and record. `scn.js`: the five scenarios. `twin.js`: 3D site and power flow.
 
     node build/build.js        # writes public/index.html

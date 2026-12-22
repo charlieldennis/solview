@@ -10,7 +10,7 @@ const pad2=n=>String(n).padStart(2,'0'),hm=m=>{m=Math.floor(((m%1440)+1440)%1440
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const dayOff=n=>{const d=new Date();d.setDate(d.getDate()+n);return d;},fd=n=>{const d=dayOff(n);return d.getDate()+' '+MON[d.getMonth()];},fdl=n=>{const d=dayOff(n);return DOW[d.getDay()]+' '+fd(n);};
 const START=730;
-const S={page:'dashboard',m:START,pop:null,plan:'status',hero:'energy',bh:'charge',pred:'P1',perf:'losses',span:'today',bess:7,twin:'3d',app:'proposals',al:'open',ast:'All',q:'',rep:'ops',sum:0};
+const S={page:'dashboard',m:START,pop:null,plan:'status',hero:'energy',bh:'charge',pred:'P1',day:44,mk:'price',perf:'losses',span:'today',bess:7,twin:'3d',app:'proposals',al:'open',ast:'All',astAll:0,q:'',rep:'ops',sum:0};
 const L={};                                   /* live values */
 const HIST=[];                                /* last three minutes, one sample a second */
 const OV={};                                  /* overrides a scenario applies */
@@ -42,7 +42,7 @@ function drawChart(el,o){
   if(o.band)s+=`<path d="M${o.band[0].map((v,i)=>X(i)+' '+Y(v)).join('L')}L${o.band[1].map((v,i)=>X(i)+' '+Y(v)).reverse().join('L')}Z" fill="rgba(10,159,110,.13)"/>`;
   const now=o.now!=null?(typeof o.now==='function'?o.now():o.now):null;
   o.s.forEach(q=>{const path=(a,z)=>{let d='',on=false;for(let i=a;i<=z&&i<n;i++){const v=q.v[i];if(v==null){on=false;continue;}d+=(on?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);on=true;}return d;};
-    if(q.bar){const w=Math.max(1.5,(W-l-r)/n-1);q.v.forEach((v,i)=>{if(v)s+=`<rect x="${X(i)-w/2}" width="${w}" y="${Math.min(Y(v),Y(0))}" height="${Math.abs(Y(v)-Y(0))}" rx="1" fill="${q.c}" opacity="${now!=null&&i>now?.35:1}"/>`;});return;}
+    if(q.bar){const w=Math.max(1.5,(W-l-r)/n*(n<60?.5:1)-1);q.v.forEach((v,i)=>{if(v)s+=`<rect x="${X(i)-w/2}" width="${w}" y="${Math.min(Y(v),Y(0))}" height="${Math.abs(Y(v)-Y(0))}" rx="1" fill="${q.col?q.col(v,i):q.c}" opacity="${now!=null&&i>now?.42:1}"/>`;});return;}
     const cut=now==null||q.full?n-1:Math.floor(now);const d=path(0,cut);if(q.fill)s+=`<path d="${d}L${X(cut)} ${Y(Math.max(lo,0))}L${X(0)} ${Y(Math.max(lo,0))}Z" fill="${q.c}" opacity=".13"/>`;
     s+=`<path d="${d}" fill="none" stroke="${q.c}" stroke-width="2" stroke-linejoin="round" ${q.dash?'stroke-dasharray="5 4"':''}/>`;if(cut<n-1)s+=`<path d="${path(cut,n-1)}" fill="none" stroke="${q.c}" stroke-width="1.6" stroke-dasharray="3 4" opacity=".6"/>`;});
   if(o.lim)s+=`<line x1="${l}" x2="${W-r}" y1="${Y(o.lim[0])}" y2="${Y(o.lim[0])}" stroke="#e5604d" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${l+6}" y="${Y(o.lim[0])-6}">${o.lim[1]}</text>`;
@@ -103,7 +103,7 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
   if((b=q('[data-go]'))){go(b.dataset.go);return;}
   if((b=q('[data-pop]'))){const p=$('#pop-'+b.dataset.pop),o=p.hidden;$$('.pop').forEach(x=>x.hidden=true);if(o){p.innerHTML=POP[b.dataset.pop]();p.hidden=false;}return;}
   if((b=q('[data-scn]'))){$$('.pop').forEach(x=>x.hidden=true);scnStart(b.dataset.scn);return;}
-  if((b=q('[data-set]'))){const [k,v]=b.dataset.set.split(':');S[k]=/^\d+$/.test(v)?+v:v;if(typeof t3Stop==='function')t3Stop();render();return;}
+  if((b=q('[data-set]'))){const [k,v]=b.dataset.set.split(':');S[k]=/^\d+$/.test(v)?+v:v;if(k==='pred')S.day=44;if(typeof t3Stop==='function')t3Stop();render();return;}
   if((b=q('[data-open]'))){openAsset(b.dataset.open);return;}
   if((b=q('[data-act]'))){const [k,...v]=b.dataset.act.split(':');ACT[k](v.join(':'),b);return;}
   if(!q('.pw'))$$('.pop').forEach(x=>x.hidden=true);});
