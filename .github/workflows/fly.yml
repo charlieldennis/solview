@@ -1,0 +1,26 @@
+name: Deploy to Fly
+on:
+  push:
+    branches: [main]
+    paths: ["public/**", "server.js", "login.html", "Dockerfile", "fly.toml", ".github/workflows/fly.yml"]
+  workflow_dispatch:
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: What the token can see
+        run: flyctl orgs list && flyctl apps list
+      - name: Create the app if it does not exist yet
+        run: |
+          if flyctl apps list --json | grep -q '"Name": *"solview-demo"'; then echo "app exists"; else flyctl apps create solview-demo --org "${{ vars.FLY_ORG || 'rackview' }}"; fi
+      - name: Set the sign in secrets
+        run: flyctl secrets set DEMO_CODE="${{ secrets.DEMO_CODE }}" SESSION_SECRET="${{ secrets.SESSION_SECRET }}" PREVIEW_CODE="${{ secrets.PREVIEW_CODE }}" --stage
+      - name: Deploy
+        run: flyctl deploy --remote-only

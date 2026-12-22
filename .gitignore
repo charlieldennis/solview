@@ -1,0 +1,4 @@
+node_modules/
+build/tests/*.png
+build/node_modules/
+.DS_Store
