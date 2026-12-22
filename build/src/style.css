@@ -71,6 +71,7 @@ button.kpi:hover,.hov:hover{box-shadow:0 6px 24px rgba(17,17,16,.1)}
 .scale{position:relative;height:34px;margin-top:auto}.scale u{position:absolute;left:0;right:0;top:12px;height:3px;background:#e6e6e2;border-radius:2px}.scale i{position:absolute;top:12px;height:3px;background:var(--solar);border-radius:2px;transition:all .5s}.scale s{position:absolute;top:0;width:1.5px;height:15px;background:var(--ink);transition:left .5s}.scale span{position:absolute;top:19px;font-size:11px}.scale span:last-child{right:0}
 .gau{align-items:center}.gau .l{align-self:stretch}.gau svg.a{width:100%;max-width:150px;margin:auto auto 0}.pair{display:flex;justify-content:space-between;gap:10px}
 .col2{display:flex;flex-direction:column;gap:14px}.col2>.card:last-child{flex:1}
+.hb p{font-size:12.5px}
 /* report */
 .doc{background:#fff;border-radius:16px;padding:34px 40px;box-shadow:0 2px 12px rgba(17,17,16,.04)}.doc .dt{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:20px}.doc h3{margin:24px 0 10px}.doc p{max-width:74ch}.doc th:first-child,.doc td:first-child{padding-left:0}.doc .tiles{grid-template-columns:repeat(4,1fr)}
 input[type=range]{accent-color:#111110;width:100%}.set-in{height:36px;border-radius:11px;border:1px solid var(--line);background:#fff;padding:0 12px}

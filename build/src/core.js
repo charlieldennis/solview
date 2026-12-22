@@ -10,7 +10,7 @@ const pad2=n=>String(n).padStart(2,'0'),hm=m=>{m=Math.floor(((m%1440)+1440)%1440
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const dayOff=n=>{const d=new Date();d.setDate(d.getDate()+n);return d;},fd=n=>{const d=dayOff(n);return d.getDate()+' '+MON[d.getMonth()];},fdl=n=>{const d=dayOff(n);return DOW[d.getDay()]+' '+fd(n);};
 const START=730;
-const S={page:'dashboard',m:START,pop:null,plan:'status',hero:'energy',pred:'P1',perf:'losses',span:'today',bess:7,twin:'3d',app:'proposals',al:'open',ast:'All',q:'',rep:'ops',sum:0};
+const S={page:'dashboard',m:START,pop:null,plan:'status',hero:'energy',bh:'charge',pred:'P1',perf:'losses',span:'today',bess:7,twin:'3d',app:'proposals',al:'open',ast:'All',q:'',rep:'ops',sum:0};
 const L={};                                   /* live values */
 const HIST=[];                                /* last three minutes, one sample a second */
 const OV={};                                  /* overrides a scenario applies */
